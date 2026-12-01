@@ -123,13 +123,15 @@ sys_ps(void)
     [RUNNING]   "run   ",
     [ZOMBIE]    "zombie"
   };
-  struct proc *p;
-
-  printk("PID\tSTATE\t\tNAME\n");
+   struct proc *p;
+  // ADD: table header
+  printk("\nPID\tPPID\tMEM(KB)\tSTATE\t\tNAME\n");
+  printk("------------------------------------------------------\n");
   for(p = proc; p < &proc[NPROC]; p++){
     acquire(&p->lock);
     if(p->state != UNUSED){
-      printk("%d\t%s\t%s\n", p->pid, states[p->state], p->name);
+      int ppid = p->parent ? p->parent->pid : 0;
+      printk("%d\t%d\t%d\t%s\t%s\n", p->pid, ppid, (int)(p->sz / 1024), states[p->state], p->name);
     }
     release(&p->lock);
   }
