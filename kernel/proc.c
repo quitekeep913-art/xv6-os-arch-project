@@ -123,6 +123,7 @@ allocproc(void)
 
 found:
   p->pid = allocpid();
+  p->priority = 10;
   p->state = USED;
   p->syscall_count = 0;
   // Allocate a trapframe page.
