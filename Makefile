@@ -154,6 +154,7 @@ UPROGS=\
     $U/_syscount\
 	$U/_free\
 	$U/_ppid\
+	$U/_tree\
 	$U/_halt\
 	$U/_rename\
 	$U/_openfiles\

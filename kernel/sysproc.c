@@ -6,6 +6,7 @@
 #include "spinlock.h"
 #include "proc.h"
 #include "vm.h"
+#include "procinfo.h"
 
 uint64
 sys_exit(void)
@@ -222,4 +223,43 @@ sys_getsatp(void)
 {
   // Read and return the RISC-V hardware 'satp' register
   return r_satp();
+}
+uint64
+sys_getprocs(void)
+{
+  uint64 addr;
+  int max, n = 0;
+  struct proc *p;
+  struct procinfo info;
+
+  argaddr(0, &addr);
+  argint(1, &max);
+  if(max <= 0)
+    return 0;
+
+  for(p = proc; p < &proc[NPROC]; p++){
+    acquire(&p->lock);
+    if(p->state == UNUSED){
+      release(&p->lock);
+      continue;
+    }
+    if(n >= max){
+      release(&p->lock);
+      break;
+    }
+    info.pid = p->pid;
+    info.ppid = p->parent ? p->parent->pid : 0;
+    info.state = p->state;
+    safestrcpy(info.name, p->name, sizeof(info.name));
+    info.sz = p->sz;
+    info.priority = 0;
+    info.ticks = 0;
+    release(&p->lock);
+
+    if(copyout(myproc()->pagetable, myproc()->sz, addr + (uint64)n * sizeof(info), (char *)&info, sizeof(info)) < 0){
+      return -1;
+    }
+    n++;
+  }
+  return n;
 }
