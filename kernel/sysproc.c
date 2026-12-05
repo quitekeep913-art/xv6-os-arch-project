@@ -168,14 +168,39 @@ sys_halt(void)
 uint64
 sys_setname(void)
 {
+  int pid;
   char name[16];
-  // argument read from user space
-  if(argstr(0, name, 16) < 0)
+  struct proc *p;
+
+  argint(0, &pid);
+  if(argstr(1, name, sizeof(name)) < 0)
     return -1;
 
-  struct proc *p = myproc();
-  safestrcpy(p->name, name, sizeof(p->name));
-  return 0;
+  // Reject empty names
+  if(name[0] == '\0')
+    return -1;
+
+  // Rename current process when pid <= 0
+  if(pid <= 0){
+    p = myproc();
+    acquire(&p->lock);
+    safestrcpy(p->name, name, sizeof(p->name));
+    release(&p->lock);
+    return 0;
+  }
+
+  // Rename target process by PID
+  for(p = proc; p < &proc[NPROC]; p++){
+    acquire(&p->lock);
+    if(p->state != UNUSED && p->pid == pid){
+      safestrcpy(p->name, name, sizeof(p->name));
+      release(&p->lock);
+      return 0;
+    }
+    release(&p->lock);
+  }
+
+  return -1;
 }
 uint64
 sys_getopenfiles(void)

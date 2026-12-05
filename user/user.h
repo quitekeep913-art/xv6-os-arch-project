@@ -31,7 +31,7 @@ int getsyscount(void);
 int freemem(void);
 int getppid(void);
 int halt(void);
-int setname(char*);
+int setname(int, const char*);
 int getopenfiles(void);
 int getcpuid(void);
 int runnable(void);
