@@ -19,5 +19,11 @@ struct fd_stats {
   int pipes;    // FD_PIPE
   int devices;  // FD_DEVICE (console etc.)
 };
-
+struct state_counts {
+  int runnable;
+  int running;
+  int sleeping;
+  int zombie;
+  int used;
+};
 #endif

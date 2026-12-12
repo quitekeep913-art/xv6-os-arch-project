@@ -249,18 +249,32 @@ sys_getcpuid(void)
 uint64
 sys_runnable(void)
 {
+  uint64 addr;
+  struct state_counts sc = {0, 0, 0, 0, 0};
   struct proc *p;
-  int count = 0;
 
-  // Loop through all possible processes
+  argaddr(0, &addr);
+
   for(p = proc; p < &proc[NPROC]; p++){
-    // Check if the process state is RUNNABLE
-    if(p->state == RUNNABLE) {
-      count++;
+    acquire(&p->lock);
+    if(p->state != UNUSED){
+      sc.used++;
+      if(p->state == RUNNABLE)
+        sc.runnable++;
+      else if(p->state == RUNNING)
+        sc.running++;
+      else if(p->state == SLEEPING)
+        sc.sleeping++;
+      else if(p->state == ZOMBIE)
+        sc.zombie++;
     }
+    release(&p->lock);
   }
 
-  return count;
+  if(copyout(myproc()->pagetable, myproc()->sz, addr, (char *)&sc, sizeof(sc)) < 0)
+    return -1;
+
+  return sc.runnable;
 }
 uint64
 sys_getsatp(void)

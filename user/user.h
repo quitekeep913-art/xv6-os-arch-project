@@ -2,6 +2,7 @@
 
 struct stat;
 struct fd_stats;
+struct state_counts;
 // system calls
 int fork(void);
 int exit(int) __attribute__((noreturn));
@@ -34,7 +35,7 @@ int halt(void);
 int setname(int, const char*);
 int getopenfiles(struct fd_stats*);
 int getcpuid(void);
-int runnable(void);
+int runnable(struct state_counts*);
 int getsatp(void);
 // ulib.c
 int stat(const char *, struct stat *);
