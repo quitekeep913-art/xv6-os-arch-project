@@ -13,4 +13,11 @@ struct procinfo {
   int ticks;
 };
 
+struct fd_stats {
+  int total;
+  int files;    // FD_INODE (regular files / directories)
+  int pipes;    // FD_PIPE
+  int devices;  // FD_DEVICE (console etc.)
+};
+
 #endif

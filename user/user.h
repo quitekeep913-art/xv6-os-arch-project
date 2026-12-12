@@ -1,7 +1,7 @@
 #define SBRK_ERROR ((char *)-1)
 
 struct stat;
-
+struct fd_stats;
 // system calls
 int fork(void);
 int exit(int) __attribute__((noreturn));
@@ -32,7 +32,7 @@ int freemem(void);
 int getppid(void);
 int halt(void);
 int setname(int, const char*);
-int getopenfiles(void);
+int getopenfiles(struct fd_stats*);
 int getcpuid(void);
 int runnable(void);
 int getsatp(void);

@@ -7,7 +7,9 @@
 #include "proc.h"
 #include "vm.h"
 #include "procinfo.h"
-
+#include "sleeplock.h"
+#include "fs.h"
+#include "file.h"
 uint64
 sys_exit(void)
 {
@@ -205,15 +207,32 @@ sys_setname(void)
 uint64
 sys_getopenfiles(void)
 {
+  uint64 addr;
+  struct fd_stats st = {0, 0, 0, 0};
   struct proc *p = myproc();
-  int count = 0;
-  // xv6 process open more than 16 files (NOFILE)
-  for(int i = 0; i < 16; i++){
-    if(p->ofile[i]){ // if any file open in this index
-      count++;
+  struct file *f;
+
+  argaddr(0, &addr);
+
+  acquire(&p->lock);
+  for(int i = 0; i < NOFILE; i++){
+    f = p->ofile[i];
+    if(f != 0){
+      st.total++;
+      if(f->type == FD_INODE)
+        st.files++;
+      else if(f->type == FD_PIPE)
+        st.pipes++;
+      else if(f->type == FD_DEVICE)
+        st.devices++;
     }
   }
-  return count;
+  release(&p->lock);
+
+  if(copyout(p->pagetable, p->sz, addr, (char *)&st, sizeof(st)) < 0)
+    return -1;
+
+  return st.total;
 }
 uint64
 sys_getcpuid(void)

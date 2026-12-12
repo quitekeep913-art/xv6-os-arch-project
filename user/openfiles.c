@@ -1,19 +1,23 @@
 #include "kernel/types.h"
 #include "kernel/stat.h"
-#include "kernel/fcntl.h"
+#include "kernel/procinfo.h"
 #include "user/user.h"
 
-int main(void)
+int
+main(void)
 {
-  printf("Open File in start: %d\n", getopenfiles());
+  struct fd_stats st;
 
-  // one  file (README) opens in read mode
-  int fd = open("README", O_RDONLY);
+  if(getopenfiles(&st) < 0){
+    printf("openfiles: failed to read open file stats\n");
+    exit(1);
+  }
 
-  printf("Count after one file open: %d\n", getopenfiles());
-
-  // File close 
-  close(fd);
+  printf("Open File Descriptors (PID %d):\n", getpid());
+  printf("  Total   : %d\n", st.total);
+  printf("  Files   : %d\n", st.files);
+  printf("  Pipes   : %d\n", st.pipes);
+  printf("  Devices : %d\n", st.devices);
 
   exit(0);
 }
